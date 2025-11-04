@@ -1,11 +1,29 @@
-import re,sys
-pats = {
- "eval":r"\beval\s*\(","exec":r"\bexec\s*\(","hardcoded":r"(password|secret|api_key)\s*=\s*['\"].+?['\"]",
- "pickle":r"\bpickle\.(load|loads)\(","shell":r"\bsubprocess\..*shell\s*=\s*True"
-}
-# read from file if given, otherwise read pasted stdin
-s = open(sys.argv[1],encoding="utf-8",errors="ignore").read() if len(sys.argv)>1 else (print("Paste code, finish with Ctrl+D (Linux/Mac) or Ctrl+Z+Enter (Win):"), sys.stdin.read())[1]
-for name,pat in pats.items():
-    for m in re.finditer(pat, s, flags=re.I):
-        ln = s.count("\n", 0, m.start()) + 1
-        print(f"{name}: line {ln}: {s.splitlines()[ln-1].strip()[:120]}")
+# vulnerable.py
+import hashlib
+import os
+
+# --- Example of hardcoded secret ---
+api_key = "12345-SECRET-API-KEY"
+
+# --- Example of weak hashing algorithm ---
+def weak_hash(password):
+    return hashlib.md5(password.encode()).hexdigest()   # ❌ Vulnerable
+
+# --- Example of dangerous eval ---
+def run_code(user_input):
+    eval(user_input)   # ❌ Remote code execution risk
+
+# --- Example of exec ---
+def run_exec(cmd):
+    exec(cmd)          # ❌ Remote code execution risk
+
+# --- Example of insecure os.system call ---
+def run_system(cmd):
+    os.system(cmd)     # ❌ Command injection risk
+
+# --- Example of pickle load (unsafe deserialization) ---
+import pickle
+def load_data(data):
+    return pickle.loads(data)   # ❌ Arbitrary code execution
+
+print("Vulnerable code loaded!")
